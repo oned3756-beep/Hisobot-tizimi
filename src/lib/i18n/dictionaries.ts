@@ -138,6 +138,44 @@ export const dictionaries = {
     service: "Xizmat",
     changeUsername: "Loginni o'zgartirish",
     usernameUpdated: "Login yangilandi",
+
+    navTelegram: "Telegram",
+    telegramTitle: "Telegram sozlamalari",
+    telegramStatusActive: "Faol — vaucherlar kanalga yuboriladi",
+    telegramStatusInactive: "Sozlanmagan yoki o'chirilgan",
+    telegramBotToken: "Bot token",
+    telegramBotTokenPlaceholder: "123456789:ABCdef... (@BotFather'dan olingan)",
+    telegramBotTokenKeepHint:
+      "O'zgartirish uchun yangi token kiriting (bo'sh qoldirsangiz, saqlangan token o'zgarmaydi).",
+    telegramBotTokenSaved: "Saqlangan token",
+    telegramBotTokenClear: "Saqlangan bot tokenni o'chirish",
+    telegramEnvFallback: "Muhit o'zgaruvchisidan (env) olinmoqda",
+    telegramVoucherChatId: "Vaucherlar kanali ID",
+    telegramVoucherChatIdPlaceholder: "-1001234567890 yoki @kanal_nomi",
+    telegramVoucherChatIdHint:
+      "Ochiq kanal uchun @kanal_nomi, yopiq kanal uchun -100... raqamli ID (yoki kanaldagi post havolasini t.me/c/... ko'chirib qo'ying).",
+    telegramReportChatId: "Kunlik hisobotlar kanali ID (ixtiyoriy)",
+    telegramReportChatIdHint:
+      "Bo'sh qoldirilsa, kunlik hisobotlar uchun faqat server muhit o'zgaruvchisi (TELEGRAM_CHAT_ID) ishlatiladi.",
+    telegramEventsTitle: "Qaysi holatlarda xabar yuborilsin",
+    telegramNotifyVoucherSold: "Har bir vaucher sotilganda kanalga yuborish",
+    telegramNotifyVoucherRedeemed:
+      "Xodim vaucherni skanerlab qabul qilganda (ishlatilganda) ham yuborish",
+    telegramSaved: "Telegram sozlamalari saqlandi",
+    telegramTestTitle: "Ulanishni tekshirish",
+    telegramTestVoucherBtn: "Vaucherlar kanaliga test xabar yuborish",
+    telegramTestReportBtn: "Hisobotlar kanaliga test xabar yuborish",
+    telegramTestSending: "Yuborilmoqda...",
+    telegramTestSuccess: "Test xabar kanalga muvaffaqiyatli yuborildi!",
+    telegramGuideTitle: "Kanalni ulash bo'yicha qisqa qo'llanma",
+    telegramGuideStep1:
+      "Telegram'da @BotFather orqali /newbot buyrug'i bilan bot yarating va tokenni nusxalab yuqoriga kiriting.",
+    telegramGuideStep2:
+      "Botni Telegram kanalingizga Administrator qilib qo'shing (Xabar yuborish / Post messages ruxsati bilan).",
+    telegramGuideStep3:
+      "Kanal ID'sini kiriting: ochiq kanal bo'lsa @kanal_nomi, yopiq kanal bo'lsa kanaldagi istalgan post havolasini (t.me/c/...) yoki -100... ID'sini kiriting.",
+    telegramGuideStep4:
+      "Avval «Saqlash» tugmasini bosing, keyin «Test xabar yuborish» orqali kanalga xabar borishini tekshiring.",
   },
   ru: {
     appTitle: "Система отчётов",
@@ -278,6 +316,44 @@ export const dictionaries = {
     service: "Услуга",
     changeUsername: "Изменить логин",
     usernameUpdated: "Логин обновлён",
+
+    navTelegram: "Telegram",
+    telegramTitle: "Настройки Telegram",
+    telegramStatusActive: "Активно — ваучеры отправляются в канал",
+    telegramStatusInactive: "Не настроено или отключено",
+    telegramBotToken: "Токен бота",
+    telegramBotTokenPlaceholder: "123456789:ABCdef... (от @BotFather)",
+    telegramBotTokenKeepHint:
+      "Введите новый токен для замены (если оставить пустым, сохранённый токен сохранится).",
+    telegramBotTokenSaved: "Сохранённый токен",
+    telegramBotTokenClear: "Удалить сохранённый токен бота",
+    telegramEnvFallback: "Используется переменная окружения (env)",
+    telegramVoucherChatId: "ID канала для ваучеров",
+    telegramVoucherChatIdPlaceholder: "-1001234567890 или @channel_name",
+    telegramVoucherChatIdHint:
+      "Для публичного канала @channel_name, для приватного — числовой ID -100... (или вставьте ссылку на пост t.me/c/...).",
+    telegramReportChatId: "ID канала для дневных отчётов (необязательно)",
+    telegramReportChatIdHint:
+      "Если оставить пустым, для дневных отчётов используется только переменная сервера (TELEGRAM_CHAT_ID).",
+    telegramEventsTitle: "Когда отправлять уведомления",
+    telegramNotifyVoucherSold: "Отправлять при продаже каждого ваучера",
+    telegramNotifyVoucherRedeemed:
+      "Отправлять также при сканировании (использовании) ваучера",
+    telegramSaved: "Настройки Telegram сохранены",
+    telegramTestTitle: "Проверка подключения",
+    telegramTestVoucherBtn: "Отправить тест в канал ваучеров",
+    telegramTestReportBtn: "Отправить тест в канал отчётов",
+    telegramTestSending: "Отправка...",
+    telegramTestSuccess: "Тестовое сообщение успешно отправлено в канал!",
+    telegramGuideTitle: "Краткая инструкция по подключению канала",
+    telegramGuideStep1:
+      "Создайте бота через @BotFather командой /newbot и вставьте полученный токен выше.",
+    telegramGuideStep2:
+      "Добавьте бота в ваш Telegram-канал как Администратора (с правом публикации сообщений).",
+    telegramGuideStep3:
+      "Укажите ID канала: для публичного — @channel_name, для приватного — ссылку на любой пост (t.me/c/...) или ID вида -100...",
+    telegramGuideStep4:
+      "Сначала нажмите «Сохранить», затем проверьте доставку кнопкой «Отправить тест».",
   },
 } as const;
 

@@ -171,3 +171,13 @@ model Service {
 
   @@index([objectId])
 }
+
+model TelegramSettings {
+  id                      String   @id @default("default")
+  botToken                String?
+  reportChatId            String?
+  voucherChatId           String?
+  notifyOnVoucherSold     Boolean  @default(true)
+  notifyOnVoucherRedeemed Boolean  @default(true)
+  updatedAt               DateTime @updatedAt
+}

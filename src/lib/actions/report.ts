@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { reportSchema, adminReportEditSchema } from "@/lib/validation";
@@ -145,7 +146,7 @@ export async function saveReportAction(
         where: { id: { in: orgCounts.map((o) => o.organizationId) } },
       })
     : [];
-  notifyReportSaved({
+  const reportNotification = {
     objectNameUz: object?.nameUz ?? "",
     date,
     visitorCount,
@@ -159,6 +160,10 @@ export async function saveReportAction(
       name: orgEntries.find((e) => e.id === o.organizationId)?.nameUz ?? "",
       visitorCount: o.visitorCount,
     })),
+  };
+
+  after(async () => {
+    await notifyReportSaved(reportNotification);
   });
 
   return { success: true };

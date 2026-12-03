@@ -16,7 +16,7 @@ export default async function AdminLayout({
     <div className="min-h-screen bg-slate-50">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <nav className="flex items-center gap-4 text-sm font-medium text-slate-600">
+          <nav className="flex flex-wrap items-center gap-4 text-sm font-medium text-slate-600">
             <Link href="/admin" className="hover:text-slate-900">
               {t.navReports}
             </Link>
@@ -34,6 +34,9 @@ export default async function AdminLayout({
             </Link>
             <Link href="/admin/users" className="hover:text-slate-900">
               {t.navUsers}
+            </Link>
+            <Link href="/admin/telegram" className="hover:text-slate-900">
+              {t.navTelegram}
             </Link>
           </nav>
           <div className="flex items-center gap-3">

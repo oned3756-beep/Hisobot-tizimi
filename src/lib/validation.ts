@@ -92,3 +92,47 @@ export const adminReportEditSchema = z.object({
   qrAmount: z.coerce.number().min(0),
   comment: z.string().max(2000).optional().or(z.literal("")),
 });
+
+export function normalizeTelegramChatId(value: string): string {
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+
+  const privateLinkMatch = trimmed.match(
+    /^(?:https?:\/\/)?t\.me\/c\/(\d+)(?:\/\d+)*\/?$/i,
+  );
+  if (privateLinkMatch) {
+    return `-100${privateLinkMatch[1]}`;
+  }
+
+  const publicLinkMatch = trimmed.match(
+    /^(?:https?:\/\/)?t\.me\/([a-zA-Z][a-zA-Z0-9_]{3,})(?:\/\d+)?\/?$/i,
+  );
+  if (publicLinkMatch && publicLinkMatch[1].toLowerCase() !== "joinchat") {
+    return `@${publicLinkMatch[1]}`;
+  }
+
+  return trimmed;
+}
+
+const telegramChatIdSchema = z
+  .string()
+  .transform(normalizeTelegramChatId)
+  .refine(
+    (v) => v === "" || /^-?\d+$/.test(v) || /^@[a-zA-Z][a-zA-Z0-9_]{3,}$/.test(v),
+    "Kanal ID noto'g'ri formatda (masalan: -1001234567890 yoki @kanal_nomi)",
+  );
+
+export const telegramSettingsSchema = z.object({
+  botToken: z
+    .string()
+    .trim()
+    .refine(
+      (v) => v === "" || /^\d+:[A-Za-z0-9_-]{20,}$/.test(v),
+      "Bot token noto'g'ri formatda (masalan: 123456789:ABCdef...)",
+    ),
+  clearBotToken: z.boolean(),
+  voucherChatId: telegramChatIdSchema,
+  reportChatId: telegramChatIdSchema,
+  notifyOnVoucherSold: z.boolean(),
+  notifyOnVoucherRedeemed: z.boolean(),
+});

@@ -3,6 +3,7 @@
 import { randomInt } from "crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import {
@@ -11,6 +12,7 @@ import {
   adminVoucherEditSchema,
 } from "@/lib/validation";
 import { todayInTashkent } from "@/lib/date";
+import { notifyVoucherSold, notifyVoucherRedeemed } from "@/lib/telegram";
 
 export type VoucherFormState = {
   success: boolean;
@@ -115,6 +117,27 @@ export async function createVoucherAction(
       commissionAmount,
       soldById: session.user.id,
     },
+    include: {
+      object: true,
+      soldBy: { select: { username: true } },
+    },
+  });
+
+  after(async () => {
+    await notifyVoucherSold({
+      code: voucher.code,
+      objectNameUz: voucher.object.nameUz,
+      serviceName: voucher.serviceName,
+      organizationNameUz: organization.nameUz,
+      cashierUsername: voucher.soldBy.username,
+      guestCount: voucher.guestCount,
+      cashAmount,
+      cardAmount,
+      transferAmount,
+      qrAmount,
+      totalAmount,
+      soldAt: voucher.soldAt,
+    });
   });
 
   revalidatePath("/cashier/history");
@@ -144,7 +167,10 @@ export async function redeemVoucherAction(
   }
 
   const code = parsed.data.code.trim().toUpperCase();
-  const voucher = await prisma.voucher.findUnique({ where: { code } });
+  const voucher = await prisma.voucher.findUnique({
+    where: { code },
+    include: { object: true, organization: true },
+  });
 
   if (!voucher) {
     return { success: false, error: "Vaucher topilmadi" };
@@ -158,11 +184,12 @@ export async function redeemVoucherAction(
 
   // Atomik: faqat hali UNUSED bo'lsa yangilaydi. Ikki xodim bir vaqtda
   // skaner qilsa, faqat bittasi muvaffaqiyat oladi.
+  const usedAt = new Date();
   const result = await prisma.voucher.updateMany({
     where: { id: voucher.id, status: "UNUSED" },
     data: {
       status: "USED",
-      usedAt: new Date(),
+      usedAt,
       usedById: session.user.id,
     },
   });
@@ -170,6 +197,19 @@ export async function redeemVoucherAction(
   if (result.count === 0) {
     return { success: false, error: "Bu vaucher allaqachon ishlatilgan" };
   }
+
+  after(async () => {
+    await notifyVoucherRedeemed({
+      code: voucher.code,
+      objectNameUz: voucher.object.nameUz,
+      serviceName: voucher.serviceName,
+      organizationNameUz: voucher.organization.nameUz,
+      redeemedByUsername: session.user.name ?? "",
+      guestCount: voucher.guestCount,
+      totalAmount: Number(voucher.totalAmount),
+      usedAt,
+    });
+  });
 
   revalidatePath("/report");
   revalidatePath("/admin/vouchers");

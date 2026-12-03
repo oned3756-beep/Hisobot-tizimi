@@ -5,6 +5,8 @@ import {
   createUserSchema,
   resetPasswordSchema,
   voucherSchema,
+  normalizeTelegramChatId,
+  telegramSettingsSchema,
 } from "./validation";
 
 describe("reportSchema", () => {
@@ -171,5 +173,72 @@ describe("voucherSchema", () => {
       qrAmount: "0",
     });
     expect(result.success).toBe(false);
+  });
+});
+
+describe("normalizeTelegramChatId & telegramSettingsSchema", () => {
+  it("normalizes public and private t.me links", () => {
+    expect(normalizeTelegramChatId("https://t.me/my_vouchers")).toBe(
+      "@my_vouchers",
+    );
+    expect(normalizeTelegramChatId("https://t.me/my_vouchers/42")).toBe(
+      "@my_vouchers",
+    );
+    expect(normalizeTelegramChatId("https://t.me/c/2145678901/15")).toBe(
+      "-1002145678901",
+    );
+    expect(normalizeTelegramChatId(" -1001234567890 ")).toBe("-1001234567890");
+  });
+
+  it("accepts valid telegram settings and normalizes chat IDs", () => {
+    const result = telegramSettingsSchema.safeParse({
+      botToken: "123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw",
+      clearBotToken: false,
+      voucherChatId: "https://t.me/c/2145678901/5",
+      reportChatId: "@hisobot_kanali",
+      notifyOnVoucherSold: true,
+      notifyOnVoucherRedeemed: true,
+    });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.voucherChatId).toBe("-1002145678901");
+      expect(result.data.reportChatId).toBe("@hisobot_kanali");
+    }
+  });
+
+  it("accepts empty token and chat IDs when keeping/clearing settings", () => {
+    const result = telegramSettingsSchema.safeParse({
+      botToken: "",
+      clearBotToken: false,
+      voucherChatId: "",
+      reportChatId: "",
+      notifyOnVoucherSold: true,
+      notifyOnVoucherRedeemed: false,
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects invite links and malformed tokens", () => {
+    expect(
+      telegramSettingsSchema.safeParse({
+        botToken: "not-a-token",
+        clearBotToken: false,
+        voucherChatId: "-1001234567890",
+        reportChatId: "",
+        notifyOnVoucherSold: true,
+        notifyOnVoucherRedeemed: true,
+      }).success,
+    ).toBe(false);
+
+    expect(
+      telegramSettingsSchema.safeParse({
+        botToken: "",
+        clearBotToken: false,
+        voucherChatId: "https://t.me/+abcdef123456",
+        reportChatId: "",
+        notifyOnVoucherSold: true,
+        notifyOnVoucherRedeemed: true,
+      }).success,
+    ).toBe(false);
   });
 });
